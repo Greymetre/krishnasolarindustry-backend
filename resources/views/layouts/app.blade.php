@@ -2645,7 +2645,7 @@
                   <li class="nav-item dropdown d-flex" style="align-items: center;">
                      <p class="m-0" style="font-weight: bold;">{{ auth()->user()->name }}</p>
                      <a class="nav-link" href="javascript:;" id="navbarDropdownProfile" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        @if (auth()->user()->getMedia('profile_image')->count() > 0 && Storage::disk('s3')->exists(auth()->user()->getMedia('profile_image')[0]->getPath()))
+                        @if (auth()->user()->getMedia('profile_image')->count() > 0 && Storage::disk('uploads')->exists(auth()->user()->getMedia('profile_image')[0]->getPath()))
                         <img src="{{ auth()->user()->getMedia('profile_image')[0]->getFullUrl() }}" border="0" width="40" height="40" class="rounded" />
                         @else
                         <i class="material-icons" style="margin: 0 !important;">person</i>

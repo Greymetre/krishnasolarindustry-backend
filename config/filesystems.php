@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'default' => env('FILESYSTEM_DISK', 's3'),
+    'default' => env('FILESYSTEM_DISK', 'uploads'),
 
     /*
     |--------------------------------------------------------------------------
@@ -45,10 +45,19 @@ return [
         ],
 
         'uploads' => [
-            'driver' => 'local',
-            'root'   => public_path() . '/uploads',
+            'driver'     => 'local',
+            'root'       => public_path('uploads'),
+            'url'        => env('APP_URL') . '/public/uploads',
+            'visibility' => 'public',
+            'throw'      => false,
         ],
 
+        /*
+         * LEGACY ONLY - naye uploads S3 par nahi jate. Ye disk sirf isliye rakhi
+         * hai taaki purane media rows (jinka `media.disk` column = 's3' hai)
+         * "Disk [s3] does not have a configured driver" exception na de.
+         * Purani files local par migrate ho jane ke baad ye block hata dena.
+         */
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
