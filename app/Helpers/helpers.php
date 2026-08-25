@@ -1400,3 +1400,76 @@ if (!function_exists('numberToWords')) {
         return $negative . trim($result) . " Rupees" . $points . " Only";
     }
 }
+
+if (!function_exists('localMediaPath')) {
+    /**
+     * Resolve a media item / URL / path to a readable path on this server.
+     * Media URLs are built from APP_URL, which on some deployments already
+     * ends with /public - that produced ".../public/public/uploads/..." and a
+     * 404 when the file was fetched over HTTP.
+     */
+    function localMediaPath($source)
+    {
+        if ($source instanceof \Spatie\MediaLibrary\MediaCollections\Models\Media) {
+            $path = $source->getPath();
+
+            return is_file($path) ? $path : null;
+        }
+
+        if (!is_string($source) || $source === '') {
+            return null;
+        }
+
+        if (is_file($source)) {
+            return $source;
+        }
+
+        $relative = ltrim((string) parse_url($source, PHP_URL_PATH), '/');
+
+        while (str_starts_with($relative, 'public/')) {
+            $relative = substr($relative, 7);
+        }
+
+        if (str_starts_with($relative, 'storage/')) {
+            $candidate = storage_path('app/public/' . substr($relative, 8));
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        $candidate = public_path($relative);
+        if (is_file($candidate)) {
+            return $candidate;
+        }
+
+        // App served from a sub-folder: keep everything from /uploads/ onwards.
+        $pos = strpos($relative, 'uploads/');
+        if ($pos !== false) {
+            $candidate = public_path(substr($relative, $pos));
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+}
+
+if (!function_exists('imageToBase64')) {
+    /**
+     * Inline data URI for an image, with an optional fallback file.
+     * Returns null when neither the image nor the fallback can be read.
+     */
+    function imageToBase64($source, $fallback = null)
+    {
+        $path = localMediaPath($source) ?? localMediaPath($fallback);
+
+        if (!$path) {
+            return null;
+        }
+
+        $mime = @mime_content_type($path) ?: 'image/png';
+
+        return 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($path));
+    }
+}

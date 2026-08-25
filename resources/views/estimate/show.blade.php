@@ -328,8 +328,11 @@
       <div id="invoice" class="page">
         <header>
           <div class="logo">
-            @if($settings && $settings->hasMedia('invoice_logo'))
-            <img src="data:image/png;base64,{{ base64_encode(file_get_contents($settings->getFirstMediaUrl('invoice_logo'))) }}" alt="Invoice Logo" style="max-height:80px;">
+            @php
+            $invoiceLogo = $settings ? imageToBase64($settings->getFirstMedia('invoice_logo')) : null;
+            @endphp
+            @if($invoiceLogo)
+            <img src="{{ $invoiceLogo }}" alt="Invoice Logo" style="max-height:80px;">
             @else
             <img src="{{ asset('assets/img/g_logo.png') }}" alt="Default Logo" style="max-height:80px;">
             @endif
@@ -633,14 +636,14 @@
                 @else
               <td colspan="4" style="text-align: center; vertical-align: middle;">
                 @endif
-                @if($settings && $settings->hasMedia('invoice_esign'))
-                {{-- Dynamic E-Sign from media, converted to Base64 --}}
-                <img src="data:image/png;base64,{{ base64_encode(file_get_contents($settings->getFirstMediaUrl('invoice_esign'))) }}"
-                  alt="E-Sign" style="max-height:80px;">
-                @else
-                {{-- Default E-Sign from assets, converted to Base64 --}}
-                <img src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('assets/img/sill.png'))) }}"
-                  alt="Default E-Sign" style="max-height:80px;">
+                @php
+                $eSign = imageToBase64(
+                $settings ? $settings->getFirstMedia('invoice_esign') : null,
+                public_path('assets/img/sill.png')
+                );
+                @endphp
+                @if($eSign)
+                <img src="{{ $eSign }}" alt="E-Sign" style="max-height:80px;">
                 @endif
                 <p style="color:#000; font-size:12px; font-weight: 400; margin-bottom: 0px;">Authorized Signature</p>
               </td>
@@ -793,14 +796,12 @@
             @foreach($labels as $label)
             @php
             $value = optional($estimate->custom_pdf_values->firstWhere('label_id', $label->id))->value ?? '-';
-            $icon = $label->getFirstMediaUrl('label_icon');
+            $icon = imageToBase64($label->getFirstMedia('label_icon'), public_path('assets/img/nophoto3.jpg'));
             @endphp
             <div class="col-6 col-md-4 col-lg-4 mb-3">
               <div class="label-tile">
                 @if($icon)
-                <img class="label-icon" src="data:image/png;base64,{{ base64_encode(file_get_contents($icon)) }}" alt="{{ $label->name }} icon">
-                @else
-                <img class="label-icon" src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('assets/img/nophoto3.jpg'))) }}" alt="Default icon">
+                <img class="label-icon" src="{{ $icon }}" alt="{{ $label->name }} icon">
                 @endif
                 <div class="label-name">{{ $label->name }}</div>
                 <p class="label-value">{{ $value }}</p>

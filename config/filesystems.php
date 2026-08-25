@@ -1,5 +1,12 @@
 <?php
 
+/*
+ * APP_URL already ends with "/public" on some deployments, which turned the
+ * uploads URL into ".../public/public/uploads/...". Strip that segment so the
+ * "/public/uploads" suffix on the uploads disk is never doubled up.
+ */
+$appUrlRoot = preg_replace('#/public/?$#', '', rtrim((string) env('APP_URL'), '/'));
+
 return [
 
     /*
@@ -47,7 +54,7 @@ return [
         'uploads' => [
             'driver'     => 'local',
             'root'       => public_path('uploads'),
-            'url'        => env('APP_URL') . '/public/uploads',
+            'url'        => $appUrlRoot . '/public/uploads',
             'visibility' => 'public',
             'throw'      => false,
         ],
