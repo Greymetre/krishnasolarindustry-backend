@@ -51,8 +51,8 @@ class ResignationController extends Controller
                 $all_ids_array = array_merge($all_ids_array, $test);
                 $test = getAllChild($test, $all_users);
             }
-            $branches = User::where('id', $all_ids_array)->pluck('branch_id');
-            $divisionss = User::where('id', $all_ids_array)->pluck('division_id');
+            $branches = User::whereIn('id', $all_ids_array)->pluck('branch_id');
+            $divisionss = User::whereIn('id', $all_ids_array)->pluck('division_id');
             $branches = Branch::where('active', 'Y')->whereIn('id', $branches)->get();
             $divisions = Division::where('active', 'Y')->whereIn('id', $divisionss)->get();
         } else {

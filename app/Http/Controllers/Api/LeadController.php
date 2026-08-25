@@ -608,8 +608,7 @@ class LeadController extends Controller
         $all_opportunities = LeadOpportunity::with('lead:id,company_name', 'assignUser:id,name', 'leadContact:id,name', 'status_is:id,status_name');
         if (!$request->user()->hasRole('superadmin')) {
             $user_ids = getUsersReportingToAuth($request->user()->id);
-            $lead_ids = Lead::where('assign_to', $user_ids)->pluck('id');
-            $all_opportunities->where('assigned_to', $user_ids);
+            $all_opportunities->whereIn('assigned_to', $user_ids);
         }
         $data = [];
         $data[0]['status_id'] = -1;
@@ -626,8 +625,7 @@ class LeadController extends Controller
             $status_opportunities = LeadOpportunity::with('lead:id,company_name', 'assignUser:id,name');
             if (!$request->user()->hasRole('superadmin')) {
                 $user_ids = getUsersReportingToAuth($request->user()->id);
-                $lead_ids = Lead::where('assign_to', $user_ids)->pluck('id');
-                $status_opportunities->where('assigned_to', $user_ids);
+                $status_opportunities->whereIn('assigned_to', $user_ids);
             }
             $status_opportunities = $status_opportunities->where('status', $opportunity_status->id);
             $data[$key + 1]['status_id'] = $opportunity_status->id;

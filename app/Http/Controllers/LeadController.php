@@ -240,7 +240,7 @@ class LeadController extends Controller
         $leads = Lead::with(['contacts', 'opportunities']);
         if (!Auth::user()->hasRole('superadmin') && !Auth::user()->hasRole('Admin')) {
             $user_ids = getUsersReportingToAuth();
-            $leads->where('assign_to', $user_ids);
+            $leads->whereIn('assign_to', $user_ids);
         }
 
         $datetime = $request->input('datetime');

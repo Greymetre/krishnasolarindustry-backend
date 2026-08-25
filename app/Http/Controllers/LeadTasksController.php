@@ -34,8 +34,7 @@ class LeadTasksController extends Controller
         $lead_tasks = LeadTask::with(['lead', 'assignUser']);
         if (!auth()->user()->hasRole('superadmin')) {
             $user_ids = getUsersReportingToAuth();
-            $lead_ids = Lead::where('assign_to', $user_ids)->pluck('id');
-            $lead_tasks->where('assigned_to', $user_ids);
+            $lead_tasks->whereIn('assigned_to', $user_ids);
         }
         if ($request->search && !empty($request->search)) {
             $lead_tasks->where(function ($query) use ($request) {
@@ -126,8 +125,7 @@ class LeadTasksController extends Controller
         $lead_tasks = LeadTask::with(['lead']);
         if (!auth()->user()->hasRole('superadmin')) {
             $user_ids = getUsersReportingToAuth();
-            $lead_ids = Lead::where('assign_to', $user_ids)->pluck('id');
-            $lead_tasks->where('assigned_to', $user_ids);
+            $lead_tasks->whereIn('assigned_to', $user_ids);
         }
         if ($request->status && !empty($request->status) && $request->status != '') {
             if ($request->status == 'overdue') {
