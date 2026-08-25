@@ -186,6 +186,10 @@ class LeadController extends Controller
                 'key' => 'Self',
                 'value' => 'Self'
             ],
+            [
+                'key' => 'Tata',
+                'value' => 'Tata'
+            ],
         ];
         $data = [
             'status' => $status,
@@ -204,7 +208,7 @@ class LeadController extends Controller
                 'required',
                 Rule::exists('statuses', 'id')->where('module', 'LeadStatus'),
             ],
-            'lead_source' => 'required|in:Google,Indiamart,Justdial,Instagram,Facebook,Self',
+            'lead_source' => 'required|in:Google,Indiamart,Justdial,Instagram,Facebook,Self,Tata',
         ]);
 
         if ($validate->fails()) {

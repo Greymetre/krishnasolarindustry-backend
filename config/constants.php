@@ -30,6 +30,7 @@ return [
         'Instagram' => 'Instagram',
         'Facebook' => 'Facebook',
         'Self' => 'Self',
+        'Tata' => 'Tata',
     ],
     'customer_roles' => [
         29,
